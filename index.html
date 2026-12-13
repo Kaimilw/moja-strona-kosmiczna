@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kamil · Start misji</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: 18px;
+      line-height: 1.6;
+      color: #e8ecff;
+      background: radial-gradient(ellipse at 50% 0%, #1b1f4b 0%, #0a0b1e 55%, #04040c 100%) fixed;
+      overflow-x: hidden;
+    }
+
+    canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+    }
+
+    /* Mgławice w tle */
+    .mglawica {
+      position: fixed;
+      width: 55vmax;
+      height: 55vmax;
+      border-radius: 50%;
+      z-index: -1;
+      pointer-events: none;
+      animation: dryf 22s ease-in-out infinite alternate;
+    }
+    .mglawica.a {
+      top: -20vmax;
+      left: -15vmax;
+      background: radial-gradient(circle, rgba(124, 58, 237, .35), transparent 65%);
+    }
+    .mglawica.b {
+      right: -20vmax;
+      bottom: -20vmax;
+      background: radial-gradient(circle, rgba(6, 182, 212, .28), transparent 65%);
+      animation-delay: -11s;
+    }
+
+    main {
+      max-width: 940px;
+      margin: 0 auto;
+      padding: 40px 20px 60px;
+    }
+
+    header {
+      text-align: center;
+      padding: 20px 0 48px;
+    }
+
+    .planeta-uklad {
+      position: relative;
+      width: 180px;
+      height: 180px;
+      margin: 0 auto 24px;
+    }
+    .planeta {
+      position: absolute;
+      inset: 45px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 30%, #c4b5fd, #7c3aed 45%, #1e1b4b 85%);
+      box-shadow: 0 0 45px rgba(139, 92, 246, .65);
+    }
+    .orbita {
+      position: absolute;
+      inset: 0;
+      border: 1px solid rgba(165, 180, 252, .35);
+      border-radius: 50%;
+      animation: obrot 9s linear infinite;
+    }
+    .orbita::after {
+      content: "";
+      position: absolute;
+      top: -7px;
+      left: calc(50% - 7px);
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #22d3ee;
+      box-shadow: 0 0 16px #22d3ee;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(38px, 8vw, 68px);
+      line-height: 1.3;
+      background: linear-gradient(90deg, #67e8f9, #a78bfa, #f0abfc, #67e8f9);
+      background-size: 300% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: gradient 8s linear infinite;
+    }
+
+    .podtytul {
+      margin: 12px 0 0;
+      font-size: 21px;
+      color: #b6bdea;
+    }
+
+    .panele {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 28px;
+    }
+
+    /* Zewnętrzna warstwa unosi panel, wewnętrzna przechyla go za myszką */
+    .unosi { animation: unoszenie 6s ease-in-out infinite; }
+    .unosi:nth-child(2) { animation-delay: -1.5s; }
+    .unosi:nth-child(3) { animation-delay: -3s; }
+    .unosi:nth-child(4) { animation-delay: -4.5s; }
+
+    .panel {
+      height: 100%;
+      padding: 28px;
+      border: 1px solid rgba(165, 180, 252, .22);
+      border-radius: 20px;
+      background:
+        radial-gradient(circle at var(--x, 50%) var(--y, 0%), rgba(139, 92, 246, .28), transparent 60%),
+        rgba(17, 20, 48, .72);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 18px 50px rgba(0, 0, 0, .45);
+      transition: transform .15s ease-out, border-color .2s;
+    }
+    .panel:hover { border-color: #67e8f9; }
+
+    .ikona {
+      display: block;
+      width: 84px;
+      height: 84px;
+      margin-bottom: 8px;
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, .5));
+    }
+
+    h2 {
+      margin: 8px 0;
+      font-size: 24px;
+      color: #a5f3fc;
+    }
+
+    .panel p { margin: 0; }
+
+    footer {
+      margin-top: 56px;
+      text-align: center;
+      font-size: 15px;
+      color: #8b92c4;
+    }
+
+    button {
+      margin-top: 14px;
+      padding: 8px 20px;
+      font: inherit;
+      color: #e8ecff;
+      background: rgba(17, 20, 48, .8);
+      border: 1px solid rgba(165, 180, 252, .4);
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    button:hover { border-color: #67e8f9; }
+
+    .pauza * { animation-play-state: paused !important; }
+
+    @keyframes unoszenie {
+      0%, 100% { transform: translateY(-9px); }
+      50% { transform: translateY(9px); }
+    }
+    @keyframes obrot { to { transform: rotate(360deg); } }
+    @keyframes gradient { to { background-position: 300% 0; } }
+    @keyframes dryf { to { transform: translate(8vmax, 6vmax) scale(1.15); } }
+
+    @media (max-width: 700px) {
+      .panele { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="gwiazdy" aria-hidden="true"></canvas>
+  <div class="mglawica a"></div>
+  <div class="mglawica b"></div>
+
+  <main>
+    <header>
+      <div class="planeta-uklad" aria-hidden="true">
+        <div class="orbita"></div>
+        <div class="planeta"></div>
+      </div>
+      <h1>Witam na pokładzie</h1>
+      <p class="podtytul">Wystartowałem. Kierunek: vibe coding.</p>
+    </header>
+
+    <div class="panele">
+      <div class="unosi">
+        <section class="panel">
+          <svg class="ikona" viewBox="0 0 100 100" aria-hidden="true">
+            <defs>
+              <linearGradient id="r-kadlub"><stop offset="0" stop-color="#7b869c"/><stop offset=".35" stop-color="#fff"/><stop offset=".6" stop-color="#d5dbe8"/><stop offset="1" stop-color="#4a5268"/></linearGradient>
+              <linearGradient id="r-czerwien"><stop offset="0" stop-color="#7f1d1d"/><stop offset=".4" stop-color="#f05a4f"/><stop offset="1" stop-color="#7f1d1d"/></linearGradient>
+              <linearGradient id="r-ogien" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff7c2"/><stop offset=".35" stop-color="#fbbf24"/><stop offset=".7" stop-color="#f97316"/><stop offset="1" stop-color="#ef4444" stop-opacity="0"/></linearGradient>
+              <radialGradient id="r-szyba" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#e0f7ff"/><stop offset=".45" stop-color="#38bdf8"/><stop offset="1" stop-color="#0c2a52"/></radialGradient>
+            </defs>
+            <g transform="rotate(35 50 50)">
+              <path d="M43 72Q40 86 50 100Q60 86 57 72Z" fill="url(#r-ogien)"/>
+              <path d="M37 48Q22 58 23 77L39 67ZM63 48Q78 58 77 77L61 67Z" fill="url(#r-czerwien)"/>
+              <path d="M50 2C66 16 68 42 62 69H38C32 42 34 16 50 2Z" fill="url(#r-kadlub)"/>
+              <path d="M50 2C56 7 60 13 62.5 20H37.5C40 13 44 7 50 2Z" fill="url(#r-czerwien)"/>
+              <path d="M41 69H59L56 75H44Z" fill="#3b4254"/>
+              <circle cx="50" cy="35" r="9.5" fill="#8b95ab"/>
+              <circle cx="50" cy="35" r="7" fill="url(#r-szyba)"/>
+              <path d="M36 55H64" stroke="#6b7489" stroke-width=".8"/>
+              <path d="M48.5 52H51.5V76H48.5Z" fill="url(#r-czerwien)"/>
+            </g>
+          </svg>
+          <h2>Start</h2>
+          <p>To moja pierwsza strona i początek drogi. Silniki odpalone, lecę.</p>
+        </section>
+      </div>
+      <div class="unosi">
+        <section class="panel">
+          <svg class="ikona" viewBox="0 0 100 100" aria-hidden="true">
+            <defs>
+              <linearGradient id="b-metal"><stop offset="0" stop-color="#5b6478"/><stop offset=".35" stop-color="#f1f5fb"/><stop offset=".65" stop-color="#b7c0d1"/><stop offset="1" stop-color="#444c60"/></linearGradient>
+              <linearGradient id="b-ekran" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e293b"/><stop offset="1" stop-color="#020617"/></linearGradient>
+              <radialGradient id="b-oko" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#67e8f9"/><stop offset="1" stop-color="#0e7490"/></radialGradient>
+            </defs>
+            <path d="M50 24V11" stroke="#8b95ab" stroke-width="3"/>
+            <circle cx="50" cy="9" r="5" fill="url(#b-oko)"/>
+            <rect x="7" y="43" width="12" height="22" rx="5" fill="url(#b-metal)"/>
+            <rect x="81" y="43" width="12" height="22" rx="5" fill="url(#b-metal)"/>
+            <rect x="39" y="76" width="22" height="10" fill="#4b5468"/>
+            <path d="M22 98Q24 83 50 83T78 98Z" fill="url(#b-metal)"/>
+            <rect x="16" y="22" width="68" height="58" rx="24" fill="url(#b-metal)"/>
+            <rect x="25" y="35" width="50" height="32" rx="14" fill="url(#b-ekran)" stroke="#6b7489" stroke-width="1.5"/>
+            <circle cx="39" cy="49" r="6.5" fill="url(#b-oko)"/>
+            <circle cx="61" cy="49" r="6.5" fill="url(#b-oko)"/>
+            <path d="M42 60Q50 64 58 60" stroke="#22d3ee" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <path d="M29 41Q34 37 45 37" stroke="#fff" stroke-opacity=".35" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          </svg>
+          <h2>Czego się uczę</h2>
+          <p>Vibe codingu: opisuję zwykłymi słowami, czego chcę, AI pisze kod, a ja sprawdzam efekt i proszę o poprawki.</p>
+        </section>
+      </div>
+      <div class="unosi">
+        <section class="panel">
+          <svg class="ikona" viewBox="0 0 100 100" aria-hidden="true">
+            <defs>
+              <radialGradient id="a-helm" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#d3d9e6"/><stop offset="1" stop-color="#5d667c"/></radialGradient>
+              <linearGradient id="a-kombi"><stop offset="0" stop-color="#6b7489"/><stop offset=".4" stop-color="#f8fafc"/><stop offset="1" stop-color="#59627a"/></linearGradient>
+              <linearGradient id="a-wizjer" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fde68a"/><stop offset=".3" stop-color="#d97706"/><stop offset=".6" stop-color="#3b1d5e"/><stop offset="1" stop-color="#0b1026"/></linearGradient>
+            </defs>
+            <path d="M12 99Q14 72 36 68H64Q86 72 88 99Z" fill="url(#a-kombi)"/>
+            <rect x="38" y="81" width="24" height="15" rx="3" fill="#8b95ab"/>
+            <circle cx="44" cy="87" r="2.5" fill="#ef4444"/>
+            <circle cx="51" cy="87" r="2.5" fill="#22d3ee"/>
+            <circle cx="58" cy="87" r="2.5" fill="#fbbf24"/>
+            <ellipse cx="50" cy="69" rx="24" ry="7" fill="#7b869c"/>
+            <circle cx="50" cy="39" r="35" fill="url(#a-helm)"/>
+            <rect x="11" y="31" width="9" height="18" rx="4" fill="#8b95ab"/>
+            <rect x="80" y="31" width="9" height="18" rx="4" fill="#8b95ab"/>
+            <ellipse cx="50" cy="41" rx="27" ry="23" fill="url(#a-wizjer)" stroke="#59627a" stroke-width="2.5"/>
+            <path d="M29 35Q34 24 47 22" stroke="#fff" stroke-opacity=".75" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+            <circle cx="65" cy="50" r="2.5" fill="#fff" fill-opacity=".7"/>
+          </svg>
+          <h2>Mentoring</h2>
+          <p>Jestem na mentoringu u Mateusza Pileckiego. Uczę się krok po kroku i w praktyce, budując własne rzeczy.</p>
+        </section>
+      </div>
+      <div class="unosi">
+        <section class="panel">
+          <svg class="ikona" viewBox="0 0 100 100" aria-hidden="true">
+            <defs>
+              <clipPath id="j-kula"><circle cx="50" cy="50" r="44"/></clipPath>
+              <radialGradient id="j-cien" cx=".32" cy=".3" r=".78"><stop offset="0" stop-color="#fff" stop-opacity=".25"/><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#050414" stop-opacity=".85"/></radialGradient>
+            </defs>
+            <g clip-path="url(#j-kula)">
+              <rect width="100" height="100" fill="#d9c3a3"/>
+              <path d="M0 6Q25 4 50 6T100 6V17Q75 19 50 17T0 17Z" fill="#8a6a55"/>
+              <path d="M0 23Q25 21 50 23T100 23V29Q75 31 50 29T0 29Z" fill="#b07d58"/>
+              <path d="M0 29Q25 27 50 29T100 29V38Q75 40 50 38T0 38Z" fill="#efe1c6"/>
+              <path d="M0 38Q25 35 50 38T100 38V46Q75 49 50 46T0 46Z" fill="#a8643f"/>
+              <path d="M0 46Q25 44 50 46T100 46V55Q75 57 50 55T0 55Z" fill="#f1e4cc"/>
+              <path d="M0 55Q25 52 50 55T100 55V63Q75 66 50 63T0 63Z" fill="#bd7f52"/>
+              <path d="M0 70Q25 68 50 70T100 70V78Q75 80 50 78T0 78Z" fill="#9c6f55"/>
+              <path d="M0 84Q25 82 50 84T100 84V100H0Z" fill="#7d6153"/>
+              <ellipse cx="64" cy="61" rx="11" ry="6.5" fill="#a8432c" stroke="#e8cfae" stroke-width="2"/>
+            </g>
+            <circle cx="50" cy="50" r="44" fill="url(#j-cien)"/>
+          </svg>
+          <h2>Co dalej</h2>
+          <p>Kolejne projekty i nowe umiejętności. Ta strona będzie się zmieniać razem ze mną.</p>
+        </section>
+      </div>
+    </div>
+
+    <footer>
+      Kamil · misja rozpoczęta<br>
+      <button type="button" id="ruch">Zatrzymaj ruch</button>
+    </footer>
+  </main>
+
+  <script>
+    const canvas = document.getElementById("gwiazdy");
+    const ctx = canvas.getContext("2d");
+    const przycisk = document.getElementById("ruch");
+    let gwiazdy = [];
+    let ruch = true;
+
+    function ustawNiebo() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const ile = Math.round(canvas.width * canvas.height / 5000);
+      gwiazdy = Array.from({ length: ile }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 1.5 + 0.3,
+        faza: Math.random() * Math.PI * 2
+      }));
+      rysuj(0);
+    }
+
+    function rysuj(czas) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const g of gwiazdy) {
+        if (ruch) {
+          g.y += g.r * 0.12;
+          if (g.y > canvas.height) g.y = 0;
+        }
+        ctx.globalAlpha = 0.55 + 0.45 * Math.sin(czas / 700 + g.faza);
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(g.x, g.y, g.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function petla(czas) {
+      if (ruch) rysuj(czas);
+      requestAnimationFrame(petla);
+    }
+
+    // Przechylanie paneli za myszką
+    for (const panel of document.querySelectorAll(".panel")) {
+      panel.addEventListener("pointermove", (e) => {
+        if (!ruch || e.pointerType !== "mouse") return;
+        const r = panel.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width;
+        const y = (e.clientY - r.top) / r.height;
+        panel.style.transform =
+          `perspective(700px) rotateX(${(0.5 - y) * 12}deg) rotateY(${(x - 0.5) * 12}deg) scale(1.03)`;
+        panel.style.setProperty("--x", `${x * 100}%`);
+        panel.style.setProperty("--y", `${y * 100}%`);
+      });
+      panel.addEventListener("pointerleave", () => {
+        panel.style.transform = "";
+      });
+    }
+
+    przycisk.addEventListener("click", () => {
+      ruch = !ruch;
+      document.body.classList.toggle("pauza", !ruch);
+      przycisk.textContent = ruch ? "Zatrzymaj ruch" : "Włącz ruch";
+    });
+
+    window.addEventListener("resize", ustawNiebo);
+    ustawNiebo();
+    requestAnimationFrame(petla);
+  </script>
+</body>
+</html>
